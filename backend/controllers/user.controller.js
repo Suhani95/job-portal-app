@@ -115,6 +115,8 @@ export const logout = async (req, res) => {
             message: "Logged out successfully.",
             success: true
         })
+
+        
     } catch (error) {
         console.log(error);
     }
@@ -124,15 +126,24 @@ export const updateProfile = async (req, res) => {
         const { fullname, email, phoneNumber, bio, skills } = req.body;
         
         const file = req.file;
+        let cloudResponse;
         // cloudinary ayega idhar
-        const fileUri = getDataUri(file);
-        const cloudResponse = await cloudinary.uploader.upload(fileUri.content);
+        // const fileUri = getDataUri(file);
+        // const cloudResponse = await cloudinary.uploader.upload(fileUri.content);
+        if (file) {
+            const fileUri = getDataUri(file);
+            cloudResponse = await cloudinary.uploader.upload(fileUri.content);
+        }
 
 
 
         let skillsArray;
         if(skills){
             skillsArray = skills.split(",");
+        }
+        if(cloudResponse){
+            user.profile.resume = cloudResponse.secure_url 
+            user.profile.resumeOriginalName = file.originalname 
         }
         const userId = req.id; // middleware authentication
         let user = await User.findById(userId);
